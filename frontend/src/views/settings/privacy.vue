@@ -9,6 +9,20 @@
       <b-switch v-model="data['privacy.unsubscribe_header']" name="privacy.unsubscribe_header" />
     </b-field>
 
+    <b-field :label="$t('settings.privacy.customUnsubURLEnabled')"
+      :message="$t('settings.privacy.customUnsubURLEnabledHelp')">
+      <b-switch v-model="data['privacy.custom_unsubscribe_url_enabled']"
+        name="privacy.custom_unsubscribe_url_enabled" />
+    </b-field>
+
+    <b-field v-if="data['privacy.custom_unsubscribe_url_enabled']"
+      :label="$t('settings.privacy.customUnsubURL')"
+      :message="$t('settings.privacy.customUnsubURLHelp')">
+      <b-input v-model="data['privacy.custom_unsubscribe_url']"
+        name="privacy.custom_unsubscribe_url"
+        placeholder="https://example.com/unsubscribe?uuid={{ .Subscriber.UUID }}" />
+    </b-field>
+
     <b-field :label="$t('settings.privacy.allowBlocklist')" :message="$t('settings.privacy.allowBlocklistHelp')">
       <b-switch v-model="data['privacy.allow_blocklist']" name="privacy.allow_blocklist" />
     </b-field>

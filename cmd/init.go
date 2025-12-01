@@ -87,16 +87,18 @@ type Config struct {
 	Lang                          string   `koanf:"lang"`
 	DBBatchSize                   int      `koanf:"batch_size"`
 	Privacy                       struct {
-		IndividualTracking bool            `koanf:"individual_tracking"`
-		AllowPreferences   bool            `koanf:"allow_preferences"`
-		AllowBlocklist     bool            `koanf:"allow_blocklist"`
-		AllowExport        bool            `koanf:"allow_export"`
-		AllowWipe          bool            `koanf:"allow_wipe"`
-		RecordOptinIP      bool            `koanf:"record_optin_ip"`
-		UnsubHeader        bool            `koanf:"unsubscribe_header"`
-		Exportable         map[string]bool `koanf:"-"`
-		DomainBlocklist    []string        `koanf:"-"`
-		DomainAllowlist    []string        `koanf:"-"`
+		IndividualTracking    bool            `koanf:"individual_tracking"`
+		AllowPreferences      bool            `koanf:"allow_preferences"`
+		AllowBlocklist        bool            `koanf:"allow_blocklist"`
+		AllowExport           bool            `koanf:"allow_export"`
+		AllowWipe             bool            `koanf:"allow_wipe"`
+		RecordOptinIP         bool            `koanf:"record_optin_ip"`
+		UnsubHeader           bool            `koanf:"unsubscribe_header"`
+		CustomUnsubURLEnabled bool            `koanf:"custom_unsubscribe_url_enabled"`
+		CustomUnsubURL        string          `koanf:"custom_unsubscribe_url"`
+		Exportable            map[string]bool `koanf:"-"`
+		DomainBlocklist       []string        `koanf:"-"`
+		DomainAllowlist       []string        `koanf:"-"`
 	} `koanf:"privacy"`
 	Security struct {
 		OIDC struct {
@@ -575,6 +577,8 @@ func initCampaignManager(msgrs []manager.Messenger, q *models.Queries, u *UrlCon
 		ArchiveURL:            u.ArchiveURL,
 		RootURL:               u.RootURL,
 		UnsubHeader:           ko.Bool("privacy.unsubscribe_header"),
+		CustomUnsubURLEnabled: ko.Bool("privacy.custom_unsubscribe_url_enabled"),
+		CustomUnsubURL:        ko.String("privacy.custom_unsubscribe_url"),
 		SlidingWindow:         ko.Bool("app.message_sliding_window"),
 		SlidingWindowDuration: ko.Duration("app.message_sliding_window_duration"),
 		SlidingWindowRate:     ko.Int("app.message_sliding_window_rate"),

@@ -25,6 +25,16 @@ func (m *Manager) NewCampaignMessage(c *models.Campaign, s models.Subscriber) (C
 		return msg, err
 	}
 
+	// Render custom List-Unsubscribe URL if enabled.
+	if m.customUnsubURLTpl != nil {
+		var out bytes.Buffer
+		if err := m.customUnsubURLTpl.Execute(&out, &msg); err != nil {
+			m.log.Printf("error rendering custom unsubscribe URL: %v", err)
+		} else {
+			msg.customUnsubURL = out.String()
+		}
+	}
+
 	return msg, nil
 }
 

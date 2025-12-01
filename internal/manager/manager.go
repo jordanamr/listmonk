@@ -8,6 +8,7 @@ import (
 	"net/textproto"
 	"strings"
 	"sync"
+	txttpl "text/template"
 	"time"
 
 	"maps"
@@ -92,6 +93,9 @@ type Manager struct {
 	slidingStart time.Time
 
 	tplFuncs template.FuncMap
+
+	// compiled template for custom List-Unsubscribe URLs.
+	customUnsubURLTpl *txttpl.Template
 }
 
 // CampaignMessage represents an instance of campaign message to be pushed out,
@@ -106,6 +110,8 @@ type CampaignMessage struct {
 	body     []byte
 	altBody  []byte
 	unsubURL string
+	// rendered custom List-Unsubscribe URL for this message.
+	customUnsubURL string
 
 	pipe *pipe
 }
@@ -131,6 +137,8 @@ type Config struct {
 	ArchiveURL            string
 	RootURL               string
 	UnsubHeader           bool
+	CustomUnsubURLEnabled bool
+	CustomUnsubURL        string
 
 	// Interval to scan the DB for active campaign checkpoints.
 	ScanInterval time.Duration
@@ -175,6 +183,16 @@ func New(cfg Config, store Store, i *i18n.I18n, l *log.Logger) *Manager {
 		slidingStart: time.Now(),
 	}
 	m.tplFuncs = m.makeGnericFuncMap()
+
+	// Compile the custom unsubscribe URL template if enabled.
+	if cfg.CustomUnsubURLEnabled && cfg.CustomUnsubURL != "" {
+		tpl, err := txttpl.New("custom_unsub_url").Funcs(txttpl.FuncMap(m.tplFuncs)).Parse(cfg.CustomUnsubURL)
+		if err != nil {
+			l.Printf("error compiling custom unsubscribe URL template: %v. Using default.", err)
+		} else {
+			m.customUnsubURLTpl = tpl
+		}
+	}
 
 	return m
 }
@@ -480,7 +498,12 @@ func (m *Manager) worker() {
 			// Attach List-Unsubscribe headers?
 			if m.cfg.UnsubHeader {
 				h.Set("List-Unsubscribe-Post", "List-Unsubscribe=One-Click")
-				h.Set("List-Unsubscribe", `<`+msg.unsubURL+`>`)
+				// Use custom unsubscribe URL if configured, otherwise use the default.
+				unsubURL := msg.unsubURL
+				if msg.customUnsubURL != "" {
+					unsubURL = msg.customUnsubURL
+				}
+				h.Set("List-Unsubscribe", `<`+unsubURL+`>`)
 			}
 
 			// Attach any custom headers.
